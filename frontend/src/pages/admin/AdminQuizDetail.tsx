@@ -11,6 +11,8 @@ export default function AdminQuizDetail() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [concepts, setConcepts] = useState<any[]>([]);
   const [tab, setTab] = useState<'questions' | 'results'>('questions');
+  const [minScore, setMinScore] = useState('');
+  const [maxScore, setMaxScore] = useState('');
   const [showQModal, setShowQModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editQ, setEditQ] = useState<any>(null);
@@ -32,6 +34,14 @@ export default function AdminQuizDetail() {
   const load = async () => {
     const [q, s, c] = await Promise.all([api.get(`/admin/quizzes/${quizId}`), api.get(`/admin/quizzes/${quizId}/sessions`), api.get('/admin/concepts')]);
     setQuiz(q.data); setSessions(s.data); setConcepts(c.data);
+  };
+
+  const reloadSessions = async () => {
+    let params = '?';
+    if (minScore) params += `minScore=${minScore}&`;
+    if (maxScore) params += `maxScore=${maxScore}&`;
+    const s = await api.get(`/admin/quizzes/${quizId}/sessions${params}`);
+    setSessions(s.data);
   };
 
   useEffect(() => { load(); }, []);
@@ -120,6 +130,14 @@ export default function AdminQuizDetail() {
                 ))}
               </div>
             )
+          )}
+
+          {tab === 'results' && (
+            <div style={{ marginBottom: 16, display: 'flex', gap: 12, alignItems: 'center' }}>
+              <input type="number" placeholder="Min Score" value={minScore} onChange={e => setMinScore(e.target.value)} className="input" style={{ width: 120 }} />
+              <input type="number" placeholder="Max Score" value={maxScore} onChange={e => setMaxScore(e.target.value)} className="input" style={{ width: 120 }} />
+              <button className="btn btn-outline" onClick={reloadSessions}>Filter Sessions</button>
+            </div>
           )}
 
           {tab === 'results' && (

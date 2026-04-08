@@ -179,7 +179,21 @@ export const getQuizDetail = async (req, res) => {
 
 export const listQuizSessions = async (req, res) => {
   await syncExpiredSessions({ quizId: req.params.quizId });
-  const sessions = await QuizSession.find({ quizId: req.params.quizId }).sort({ startedAt: -1 });
+  
+  const filter = { quizId: req.params.quizId };
+  
+  const { minScore, maxScore } = req.query;
+  if (minScore !== undefined || maxScore !== undefined) {
+    filter.score = {};
+    if (minScore !== undefined) {
+      filter.score.$gte = Number(minScore);
+    }
+    if (maxScore !== undefined) {
+      filter.score.$lte = Number(maxScore);
+    }
+  }
+
+  const sessions = await QuizSession.find(filter).sort({ startedAt: -1 });
   return res.json(sessions.map(serializeAdminSessionRow));
 };
 
