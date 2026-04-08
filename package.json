@@ -1,0 +1,15 @@
+{
+  "name": "quiz-portal-mongodb",
+  "private": true,
+  "scripts": {
+    "setup:local": "./scripts/setup-local.sh",
+    "mongo:start": "./scripts/start-local-mongo.sh",
+    "mongo:stop": "./scripts/stop-local-mongo.sh",
+    "seed:local": "./scripts/seed-local.sh",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend run start",
+    "seed:backend": "npm --prefix backend run seed"
+  }
+}

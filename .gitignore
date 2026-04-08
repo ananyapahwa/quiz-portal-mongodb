@@ -1,0 +1,24 @@
+# Dependency directories
+node_modules/
+
+# Build and Environments
+dist/
+dist-tsc/
+build/
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and local databases
+*.log
+*.pid
+.local/
+mongodb_data/
+
+# IDE/Editor
+.vscode/
+.idea/
