@@ -16,11 +16,13 @@ const answerSchema = new mongoose.Schema(
     correctOption: { type: String, required: true },
     marks: { type: Number, required: true },
     orderIndex: { type: Number, required: true },
-    concept: {
-      id: { type: String, default: null },
-      name: { type: String, default: null },
-      slug: { type: String, default: null },
-    },
+    concepts: [
+      {
+        id: { type: String, default: null },
+        name: { type: String, default: null },
+        slug: { type: String, default: null },
+      },
+    ],
     answer: { type: String, default: null },
     isCorrect: { type: Boolean, default: false },
     scoredMarks: { type: Number, default: 0 },

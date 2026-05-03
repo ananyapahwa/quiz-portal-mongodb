@@ -49,7 +49,7 @@ const sanitizeQuestionPayload = async (payload) => {
   const correctOption = String(payload?.correct_option || '').trim();
   const marks = Number(payload?.marks);
   const orderIndex = Number(payload?.order_index || 0);
-  const conceptId = payload?.conceptId ? String(payload.conceptId) : '';
+  const conceptIds = Array.isArray(payload?.conceptIds) ? payload.conceptIds.map(String).filter(Boolean) : [];
 
   if (!text) {
     throw new ApiError(400, 'Question text is required');
@@ -68,11 +68,10 @@ const sanitizeQuestionPayload = async (payload) => {
     throw new ApiError(400, 'Marks must be at least 1');
   }
 
-  let concept = null;
-  if (conceptId) {
-    concept = await Concept.findById(conceptId);
-    if (!concept) {
-      throw new ApiError(404, 'Concept not found');
+  if (conceptIds.length > 0) {
+    const concepts = await Concept.find({ _id: { $in: conceptIds } });
+    if (concepts.length !== conceptIds.length) {
+      throw new ApiError(404, 'One or more concepts not found');
     }
   }
 
@@ -82,7 +81,7 @@ const sanitizeQuestionPayload = async (payload) => {
     correctOption,
     marks,
     orderIndex,
-    conceptId: concept?.id || null,
+    conceptIds,
   };
 };
 
@@ -171,7 +170,7 @@ export const getQuizDetail = async (req, res) => {
   }
 
   const questions = await Question.find({ quizId: quiz.id })
-    .populate('conceptId')
+    .populate('conceptIds')
     .sort({ orderIndex: 1 });
 
   return res.json(serializeQuizDetail(quiz, questions));
@@ -210,7 +209,7 @@ export const addQuestion = async (req, res) => {
   });
 
   await recalculateQuizMeta(quiz.id);
-  await question.populate('conceptId');
+  await question.populate('conceptIds');
   return res.status(201).json(question);
 };
 
@@ -224,7 +223,7 @@ export const updateQuestion = async (req, res) => {
   Object.assign(question, payload);
   await question.save();
   await recalculateQuizMeta(question.quizId);
-  await question.populate('conceptId');
+  await question.populate('conceptIds');
   return res.json(question);
 };
 
@@ -292,14 +291,20 @@ export const getStudentHistory = async (req, res) => {
     { $unwind: '$answers' },
     {
       $match: {
-        'answers.concept.id': { $type: 'string' },
-        'answers.concept.name': { $ne: null },
+        'answers.concepts': { $exists: true, $not: { $size: 0 } }
+      }
+    },
+    { $unwind: '$answers.concepts' },
+    {
+      $match: {
+        'answers.concepts.id': { $type: 'string' },
+        'answers.concepts.name': { $ne: null },
       },
     },
     {
       $group: {
-        _id: '$answers.concept.id',
-        conceptName: { $first: '$answers.concept.name' },
+        _id: '$answers.concepts.id',
+        conceptName: { $first: '$answers.concepts.name' },
         total: { $sum: 1 },
         correct: { $sum: { $cond: ['$answers.isCorrect', 1, 0] } },
         score: { $sum: '$answers.scoredMarks' },

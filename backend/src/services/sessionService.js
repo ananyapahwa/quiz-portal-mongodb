@@ -55,7 +55,7 @@ export const syncExpiredSessions = async (filter = {}) => {
 
 export const buildSessionQuestions = async (quiz) => {
   const questions = await Question.find({ quizId: quiz.id })
-    .populate('conceptId')
+    .populate('conceptIds')
     .sort({ orderIndex: 1 });
 
   const orderedQuestions = quiz.shuffleQuestions ? shuffle(questions) : questions;
@@ -67,13 +67,11 @@ export const buildSessionQuestions = async (quiz) => {
     correctOption: question.correctOption,
     marks: question.marks,
     orderIndex: index,
-    concept: question.conceptId
-      ? {
-          id: question.conceptId.id,
-          name: question.conceptId.name,
-          slug: question.conceptId.slug,
-        }
-      : { id: null, name: null, slug: null },
+    concepts: (question.conceptIds || []).map(conceptId => ({
+      id: conceptId.id,
+      name: conceptId.name,
+      slug: conceptId.slug,
+    })),
     answer: null,
     isCorrect: false,
     scoredMarks: 0,

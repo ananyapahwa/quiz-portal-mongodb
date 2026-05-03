@@ -27,7 +27,7 @@ export default function AdminQuizDetail() {
     correct_option: 'A',
     marks: 1,
     order_index: 0,
-    conceptId: ''   // ← change
+    conceptIds: [] as string[]
   });
   const api = apiClient(token);
 
@@ -46,7 +46,7 @@ export default function AdminQuizDetail() {
 
   useEffect(() => { load(); }, []);
 
-  const openAddQ = () => { setEditQ(null); setQForm({ text: '', options: [{ id: 'A', text: '' }, { id: 'B', text: '' }, { id: 'C', text: '' }, { id: 'D', text: '' }], correct_option: 'A', marks: 1, order_index: quiz?.questions?.length || 0, conceptId: '' }); setShowQModal(true); };
+  const openAddQ = () => { setEditQ(null); setQForm({ text: '', options: [{ id: 'A', text: '' }, { id: 'B', text: '' }, { id: 'C', text: '' }, { id: 'D', text: '' }], correct_option: 'A', marks: 1, order_index: quiz?.questions?.length || 0, conceptIds: [] }); setShowQModal(true); };
   const openEditQ = (q: any) => {
     setEditQ(q);
     setQForm({
@@ -55,7 +55,7 @@ export default function AdminQuizDetail() {
       correct_option: q.correct_option,
       marks: q.marks,
       order_index: q.order_index,
-      conceptId: q.concept?.id || ''   // ← important
+      conceptIds: q.concepts?.map((c: any) => c.id) || []
     });
     setShowQModal(true);
   };
@@ -110,7 +110,9 @@ export default function AdminQuizDetail() {
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 6 }}>
                           Q{i + 1} · {q.marks} mark{q.marks > 1 ? 's' : ''}
-                          {q.concept?.name && <span style={{ marginLeft: 8, background: 'var(--primary-light)', color: 'white', padding: '2px 6px', borderRadius: 4, opacity: 0.8 }}>{q.concept.name}</span>}
+                          {q.concepts?.map((c: any) => (
+                            <span key={c.id} style={{ marginLeft: 8, background: 'var(--primary-light)', color: 'white', padding: '2px 6px', borderRadius: 4, opacity: 0.8 }}>{c.name}</span>
+                          ))}
                         </div>
                         <div style={{ fontWeight: 500, marginBottom: 12 }}>{q.text}</div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -190,19 +192,22 @@ export default function AdminQuizDetail() {
               </div>
               <div className="form-group"><label className="label">Marks</label><input className="input" type="number" min={1} value={qForm.marks} onChange={e => setQForm(f => ({ ...f, marks: parseInt(e.target.value) }))} /></div>
               <div className="form-group">
-                <label className="label">Concept (Optional)</label>
-                <select
-                  className="input"
-                  value={qForm.conceptId}
-                  onChange={e => setQForm(f => ({ ...f, conceptId: e.target.value }))}
-                >
-                  <option value="">No concept</option>
+                <label className="label">Concepts (Optional)</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 4 }}>
                   {concepts.map(c => (
-                    <option key={c.concept_id} value={c.concept_id}>
+                    <label key={c.concept_id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={qForm.conceptIds.includes(c.concept_id)}
+                        onChange={e => {
+                          if (e.target.checked) setQForm(f => ({ ...f, conceptIds: [...f.conceptIds, c.concept_id] }));
+                          else setQForm(f => ({ ...f, conceptIds: f.conceptIds.filter(id => id !== c.concept_id) }));
+                        }}
+                      />
                       {c.concept_name}
-                    </option>
+                    </label>
                   ))}
-                </select>
+                </div>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
                 <button type="button" className="btn btn-outline w-full" onClick={() => setShowQModal(false)}>Cancel</button>

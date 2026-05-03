@@ -32,13 +32,13 @@ export const serializeQuestionForAdmin = (question) => ({
   correct_option: question.correctOption,
   marks: question.marks,
   order_index: question.orderIndex,
-  concept: question.conceptId
-    ? {
-        id: idOf(question.conceptId),
-        name: question.conceptId.name,
-        slug: question.conceptId.slug,
-      }
-    : null,
+  concepts: Array.isArray(question.conceptIds)
+    ? question.conceptIds.map(c => ({
+        id: idOf(c),
+        name: c.name,
+        slug: c.slug,
+      }))
+    : [],
 });
 
 export const serializeQuizDetail = (quiz, questions) => ({

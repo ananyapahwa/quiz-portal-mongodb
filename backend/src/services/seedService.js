@@ -375,7 +375,7 @@ export const seedDatabase = async () => {
         correctOption: question.correctOption,
         marks: question.marks,
         orderIndex: index,
-        conceptId: conceptMap.get(question.conceptSlug)?.id || null,
+        conceptIds: conceptMap.has(question.conceptSlug) ? [conceptMap.get(question.conceptSlug).id] : [],
       })),
     );
 

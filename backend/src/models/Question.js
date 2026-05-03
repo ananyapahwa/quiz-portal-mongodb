@@ -50,11 +50,12 @@ const questionSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    conceptId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Concept',
-      default: null,
-    },
+    conceptIds: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Concept',
+      },
+    ],
   },
   {
     timestamps: true,
